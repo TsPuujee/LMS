@@ -4,6 +4,9 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
+# rustup installs cargo here; add it even when the shell profile doesn't.
+export PATH := $(HOME)/.cargo/bin:$(PATH)
+
 DB       := docker compose -f compose.yml
 PROD     := docker compose -f compose.prod.yml --env-file .env.production
 PROD_ENV := .env.production
