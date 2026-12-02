@@ -2,7 +2,9 @@
 
 Номын санчид зориулсан вэб систем. Номыг ангиллаар бүртгэж, хувь тус бүрийг бүртгэлийн дугаартай хадгална. Уншигчдад ном зээлүүлж буцааж авна, одоо аль ном хэнд байгааг нэг дороос харна.
 
-**Stack:** Laravel 13 · Inertia 3 + Vue 3 + TypeScript · Tailwind 4 (shadcn-vue) · MySQL 8.4 · Docker
+**Stack:** [Laravel Rust](https://laravel.com/rust/docs) 0.1 (beta, Axum + Tokio) · Inertia 3 + Vue 3 + TypeScript · Tailwind 4 (shadcn-vue) · PostgreSQL 18 · Docker
+
+> Laravel Rust нь 2026-12-01-нд beta-гаар гарсан. 1.0 хүртэл API өөрчлөгдөж болно. Хувилбарыг `Cargo.lock` түгжиж байгаа.
 
 ## Боломжууд
 
@@ -19,7 +21,7 @@
 
 Зээлийн дүрэм:
 
-- Нэг хувь нэг зэрэг зөвхөн нэг хүнд байна. Үүнийг өгөгдлийн сангийн unique index бас хамгаална.
+- Нэг хувь нэг зэрэг зөвхөн нэг хүнд байна. Үүнийг өгөгдлийн сангийн partial unique index бас хамгаална.
 - Идэвхгүй уншигч ном зээлэхгүй.
 - Нэг уншигч зэрэг 5-аас олон ном зээлэхгүй.
 - Хугацаа хэтэрсэн зээлийг сунгавал өнөөдрөөс эхэлж тоолно.
@@ -31,53 +33,52 @@
 LIBRARY_LOAN_DAYS=14
 LIBRARY_RENEW_DAYS=7
 LIBRARY_MAX_ACTIVE_LOANS=5
+LIBRARY_TIMEZONE=Asia/Ulaanbaatar
 ```
+
+Laravel Rust бүх цагийг UTC-ээр хадгалдаг. «Өнөөдөр», буцаах огноо, хугацаа хэтэрсэн эсэхийг `LIBRARY_TIMEZONE`-оор тооцно.
 
 Зөвхөн номын санч нэвтэрнэ. Өөрөө бүртгүүлэх боломжгүй. Уншигчид систем рүү нэвтрэхгүй, зөвхөн бүртгэл болж хадгалагдана.
 
+Хоёр шатлалт баталгаажуулалт (2FA) одоогоор байхгүй. Laravel Rust-д бэлэн хэрэгсэл гараагүй тул PHP хувилбараас хасагдсан.
+
 ## Хөгжүүлэлт (dev)
 
-Компьютер дээр зөвхөн **Docker** болон **make** хэрэгтэй. PHP, Composer, Node суулгах шаардлагагүй.
+Компьютер дээр хэрэгтэй зүйлс:
+
+- [Rust](https://rustup.rs) 1.99+
+- Node.js 24
+- Docker (зөвхөн PostgreSQL-д)
+- make
 
 ```bash
-make init     # анх удаа: image build, composer/npm install, APP_KEY, migrate + demo өгөгдөл
-make dev      # дараагийн удаа асаах
+make init     # анх удаа: Postgres, npm install, APP_KEY, migrate + demo өгөгдөл
+make dev      # app + Vite асаана; Rust код хадгалахад app дахин build хийгдэж асна
 ```
 
-| Хаяг                  |                          |
-| --------------------- | ------------------------ |
-| http://localhost:8080 | Систем                   |
-| http://localhost:5173 | Vite dev server (HMR)    |
-| `localhost:3306`      | MySQL (`lms` / `secret`) |
+| Хаяг                  |                               |
+| --------------------- | ----------------------------- |
+| http://localhost:8000 | Систем                        |
+| http://localhost:5173 | Vite dev server (HMR)         |
+| `localhost:5432`      | PostgreSQL (`lms` / `secret`) |
 
 Нэвтрэх: `admin@lms.local` / `password`
 
-Портыг `.env` дотор `APP_PORT`, `VITE_PORT`, `FORWARD_DB_PORT`-оор сольж болно.
+Анхны `cargo build` хэдэн минут болно. Дараагийн build-ууд хурдан.
 
 ### Түгээмэл командууд
 
 ```bash
-make help                        # бүх командын жагсаалт
-make fresh                       # DB-г цэвэрлээд demo өгөгдөл дахин үүсгэх
-make test                        # тест (lms_test DB дээр)
-make check                       # lint + type check + тест
-make lint                        # Pint + vp check --fix
-make shell                       # app контейнер руу орох
-make artisan cmd="route:list"
-make composer cmd="require vendor/package"
-make npm cmd="install some-package"
-make logs
-make down
+make help                    # бүх командын жагсаалт
+make fresh                   # DB-г цэвэрлээд demo өгөгдөл дахин үүсгэх
+make test                    # Rust тестүүд (тест бүр тусдаа DB хуулбар дээр)
+make check                   # fmt + clippy + type check + lint + тест (CI-тэй адил)
+make lint                    # cargo fmt, clippy --fix, vp check --fix
+make app cmd="route:list"    # app-ийн дурын команд (artisan-ийн оронд)
+make db-down
 ```
 
-### Контейнерууд
-
-| Service | Үүрэг                                                         |
-| ------- | ------------------------------------------------------------- |
-| `app`   | PHP 8.4 FPM + Composer + Node 24, код bind mount-оор орно     |
-| `vite`  | `npm run dev` (HMR, Wayfinder route-уудыг автоматаар үүсгэнэ) |
-| `nginx` | HTTP, 8080 порт                                               |
-| `mysql` | MySQL 8.4, `lms` болон тестийн `lms_test` DB                  |
+[Laravel CLI](https://laravel.com/rust/docs/installation) суусан бол `laravel dev`, `laravel migrate`, `laravel route:list` зэргийг шууд ажиллуулж болно.
 
 ## Production
 
@@ -88,13 +89,15 @@ make down
 ```bash
 git clone <repo-url> lms && cd lms
 cp .env.production.example .env.production
-# .env.production дотор APP_URL, DB_PASSWORD, DB_ROOT_PASSWORD, ADMIN_* утгуудыг бөглөнө
+# .env.production дотор APP_URL, DB_PASSWORD, ADMIN_* утгуудыг бөглөнө
 make prod-key        # APP_KEY үүсгэнэ
 make prod-deploy     # build -> migrate -> асаана
 make prod-seed       # анхны номын санч + үндсэн ангиллууд (нэг удаа)
 ```
 
-Систем `APP_PORT` (анхдагч 80) дээр HTTP-ээр ажиллана. HTTPS-ийг урд талын reverse proxy (Caddy, Traefik, nginx) хариуцна. Proxy-гийн ард байгаа тул `.env.production` дотор `APP_URL`-ийг `https://...` гэж бичнэ.
+Систем `APP_PORT` (анхдагч 80) дээр HTTP-ээр ажиллана. HTTPS-ийг урд талын reverse proxy (Caddy, Traefik, nginx) хариуцна. `.env.production` дотор `APP_URL`-ийг `https://...` гэж бичиж, `TRUSTED_PROXIES`-д proxy-г заана.
+
+Prod image нь нэг Rust binary (`/app/lms`) бөгөөд `public/` доторх статик файлуудыг өөрөө үйлчилдэг тул nginx контейнер хэрэггүй. Migration-ууд binary дотор compile хийгдсэн байдаг.
 
 ### Шинэчлэх
 
@@ -104,48 +107,52 @@ make prod-backup     # заавал биш, гэхдээ зөвлөмж
 make prod-deploy
 ```
 
-`prod-deploy` шинэ image build хийнэ. Дараа нь шинэ код дээр migration ажиллуулаад контейнеруудыг солино.
-
 ### Бусад
 
 ```bash
 make prod-logs
 make prod-ps
 make prod-shell
-make prod-artisan cmd="about"
-make prod-backup                              # backups/lms-YYYYmmdd-HHMMSS.sql.gz
-make prod-restore file=backups/lms-....sql.gz # асуулт асууж баталгаажуулна
+make prod-app cmd="migrate:status"
+make prod-backup                              # backups/lms-YYYYmmdd-HHMMSS.dump
+make prod-restore file=backups/lms-....dump   # асуулт асууж баталгаажуулна
 make prod-down                                # өгөгдөл (volume) устахгүй
 ```
 
-Prod image-д Composer, Node байхгүй. Front-end build хийгдсэн байдлаар `nginx` image дотор ордог. `app` контейнер асахдаа `php artisan optimize` ажиллуулна. Migration автоматаар ажиллахгүй, `prod-deploy` эсвэл `prod-migrate`-аар ажиллана.
+### MySQL-ээс шилжих
+
+PHP хувилбар MySQL ашигладаг байсан. Хуучин өгөгдлийг шилжүүлэх бол шинэ Postgres DB дээр `make prod-migrate` ажиллуулсны дараа `categories`, `books`, `book_copies`, `members`, `loans`, `users` хүснэгтүүдийг (жишээ нь [pgloader](https://pgloader.io)-оор) хуулна. MySQL-ийн `loans.open_copy_id` багана шаардлагагүй.
 
 ## Номын санч нэмэх
 
 Бүртгүүлэх хуудас хаалттай тул шинэ номын санчийг командаар нэмнэ. Мөн мартсан нууц үгийг энэ командаар солино.
 
 ```bash
-make artisan cmd="library:librarian"           # dev
-make prod-artisan cmd="library:librarian"      # production
+make librarian                                   # dev
+make prod-app cmd="library:librarian"            # production
 ```
 
 ## Кодын бүтэц
 
 ```
-app/
-  Enums/CopyStatus.php          хувийн төлөв + монгол нэр
-  Services/LoanService.php      зээл олгох / буцаах / сунгах (бүх дүрэм энд)
-  Exceptions/LoanException.php  дүрэм зөрчигдсөн үеийн мессеж
-  Http/Controllers/             Book, BookCopy, Category, Member, Loan, Lookup, Dashboard
-  Http/Requests/                form validation
-  Models/                       Book, BookCopy, Category, Member, Loan
-config/library.php              зээлийн дүрмийн тохиргоо
-database/seeders/               AdminUser, Category, DemoData, Production
+src/
+  app.rs                        тохиргоо: migration, auth, route, middleware
+  config/library.rs             зээлийн дүрэм, цагийн бүс, анхны номын санч
+  models/                       Book, BookCopy, Category, Member, Loan, User, CopyStatus
+  services/loans.rs             зээл олгох / буцаах / сунгах (бүх дүрэм энд)
+  http/handlers/                books, book_copies, categories, members, loans, lookups, ...
+  http/resources/               Vue хуудсуудад очих JSON хэлбэрүүд
+  http/middleware/              HandleInertiaRequests (хуваалцсан props)
+  routes/web.rs                 бүх route
+  console/library_librarian.rs  номын санч нэмэх команд
+database/migrations/            PostgreSQL migration-ууд (Rust)
+database/seeders/mod.rs         admin_user, categories, demo, production
+resources/views/app.html        Inertia root view
 resources/js/pages/             books/, categories/, members/, loans/, Dashboard.vue
-resources/js/components/        SearchSelect, ReturnLoanDialog, DueBadge, ...
-docker/                         Dockerfile (dev/build/prod/nginx stage), nginx, php.ini
-compose.yml / compose.prod.yml  dev / production стек
-tests/Feature/                  LoanService, Loan, Book, Member, Category, Access
+resources/js/routes/index.ts    typed route helper-үүд (books.show(id), loans.renew(id), ...)
+tests/                          HTTP болон LoanService тестүүд
+Dockerfile                      node build -> rust build -> slim runtime
+compose.yml / compose.prod.yml  dev Postgres / production стек
 ```
 
-Хуудаснууд route-уудыг [Wayfinder](https://github.com/laravel/wayfinder)-ээр дууддаг. `resources/js/actions` болон `resources/js/routes` хавтсууд Vite ажиллах үед автоматаар үүснэ, git-д орохгүй.
+Шинэ route нэмбэл `src/routes/web.rs`-д бүртгээд, frontend-д ашиглах бол `resources/js/routes/index.ts`-д мөн нэмнэ.

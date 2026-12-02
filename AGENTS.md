@@ -1,6 +1,15 @@
 # Laravel for Rust Application
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+This is a library management system (LMS) built with Laravel for Rust and an Inertia + Vue 3 + TypeScript + Tailwind frontend. The UI text is Mongolian.
+
+## Domain Notes
+
+- Librarians (`User`) log in; library members (`Member`) never do. Registration and 2FA are not implemented.
+- All loan rules live in `src/services/loans.rs`. A copy's status and its open loan must never disagree; a partial unique index enforces one open loan per copy.
+- Laravel's clock is UTC. Use `Library::today()` (`src/config/library.rs`) for the library's calendar day and `Library::local_datetime` for display.
+- JSON sent to Vue pages keeps the field names and date formats in `resources/js/types/models.ts`; see `src/http/resources/`.
+- Search uses `ILIKE` via `crate::support::like_pattern` so Cyrillic matches case-insensitively.
+- The frontend links to routes through `resources/js/routes/index.ts`. Add new routes there too.
 
 ## Project Layout
 
@@ -13,7 +22,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/console/` — Console commands.
 - `src/events/` & `src/listeners/` — Application events and listeners.
 - `database/migrations/` — SQL migrations.
-- `resources/js/pages/` — Inertia React page components.
+- `resources/js/pages/` — Inertia Vue page components.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -44,4 +53,4 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
+- `inertia-frontend` — Building Inertia v3 pages (this app uses Vue, not React), forms, shared props, and Vite Plus assets.
