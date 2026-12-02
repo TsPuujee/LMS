@@ -4,13 +4,15 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# rustup installs cargo here; add it even when the shell profile doesn't.
+# rustup installs cargo in ~/.cargo/bin; find it even when the shell profile
+# doesn't add it to PATH (npm run dev runs `cargo` too, so export it).
 export PATH := $(HOME)/.cargo/bin:$(PATH)
+CARGO := $(or $(shell command -v cargo 2>/dev/null),$(wildcard $(HOME)/.cargo/bin/cargo),cargo)
 
 DB       := docker compose -f compose.yml
 PROD     := docker compose -f compose.prod.yml --env-file .env.production
 PROD_ENV := .env.production
-APP      := cargo run --quiet --
+APP      = $(CARGO) run --quiet --
 
 cmd ?=
 
@@ -22,7 +24,7 @@ help: ## Энэ тусламжийг харуулна
 
 .PHONY: tools
 tools:
-	@command -v cargo >/dev/null || { echo "Rust суугаагүй байна: https://rustup.rs"; exit 1; }
+	@test -x "$(CARGO)" || command -v $(CARGO) >/dev/null || { echo "Rust суугаагүй байна: https://rustup.rs"; exit 1; }
 	@command -v npm >/dev/null || { echo "Node.js суугаагүй байна: https://nodejs.org"; exit 1; }
 
 .PHONY: init
@@ -78,18 +80,18 @@ librarian: ## Номын санч нэмэх / нууц үг шинэчлэх
 .PHONY: test
 test: ## Rust тестүүд (Postgres хэрэгтэй)
 	$(DB) up -d --wait
-	cargo test $(cmd)
+	$(CARGO) test $(cmd)
 
 .PHONY: lint
 lint: ## Rust + JS/Vue форматыг засна
-	cargo fmt
-	cargo clippy --all-targets --fix --allow-dirty --allow-staged
+	$(CARGO) fmt
+	$(CARGO) clippy --all-targets --fix --allow-dirty --allow-staged
 	npm run check:fix
 
 .PHONY: check
 check: ## Lint + type check + тест (CI-тэй адил)
-	cargo fmt --check
-	cargo clippy --all-targets -- -D warnings
+	$(CARGO) fmt --check
+	$(CARGO) clippy --all-targets -- -D warnings
 	npm run types:check
 	npm run check
 	$(MAKE) test
