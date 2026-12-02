@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import LoanController from '@/actions/App/Http/Controllers/LoanController';
+import { loans as LoanController } from '@/routes';
 import FormField from '@/components/FormField.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';

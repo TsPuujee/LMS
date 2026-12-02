@@ -9,10 +9,10 @@ import {
     Tags,
     Users,
 } from '@lucide/vue';
-import BookController from '@/actions/App/Http/Controllers/BookController';
-import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
-import LoanController from '@/actions/App/Http/Controllers/LoanController';
-import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { books as BookController } from '@/routes';
+import { categories as CategoryController } from '@/routes';
+import { loans as LoanController } from '@/routes';
+import { members as MemberController } from '@/routes';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';

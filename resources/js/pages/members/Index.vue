@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Search, UserPlus } from '@lucide/vue';
-import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { members as MemberController } from '@/routes';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';

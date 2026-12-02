@@ -29,7 +29,7 @@ export type Book = {
     pages: number | null;
     description: string | null;
     category?: Pick<Category, 'id' | 'name'>;
-    total_copies_count?: number;
+    copies_count?: number;
     available_copies_count?: number;
 };
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Plus, Search } from '@lucide/vue';
-import BookController from '@/actions/App/Http/Controllers/BookController';
+import { books as BookController } from '@/routes';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
@@ -169,7 +169,7 @@ const { filters, reset, isFiltered } = useListFilters(
                                 "
                             >
                                 {{ book.available_copies_count }} /
-                                {{ book.total_copies_count }}
+                                {{ book.copies_count }}
                             </span>
                         </TableCell>
                     </TableRow>

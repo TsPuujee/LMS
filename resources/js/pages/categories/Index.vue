@@ -2,8 +2,8 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
-import BookController from '@/actions/App/Http/Controllers/BookController';
-import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
+import { books as BookController } from '@/routes';
+import { categories as CategoryController } from '@/routes';
 import ConfirmAction from '@/components/ConfirmAction.vue';
 import FormField from '@/components/FormField.vue';
 import PageHeader from '@/components/PageHeader.vue';

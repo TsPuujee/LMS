@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
-import LoanController from '@/actions/App/Http/Controllers/LoanController';
-import LookupController from '@/actions/App/Http/Controllers/LookupController';
+import { loans as LoanController } from '@/routes';
+import { lookup as LookupController } from '@/routes';
 import CopyStatusBadge from '@/components/CopyStatusBadge.vue';
 import FormField from '@/components/FormField.vue';
 import InputError from '@/components/InputError.vue';

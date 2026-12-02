@@ -1,0 +1,13 @@
+pub mod auth;
+pub mod book_copies;
+pub mod books;
+pub mod categories;
+pub mod dashboard;
+pub mod loan_history;
+pub mod loan_renewals;
+pub mod loan_returns;
+pub mod loans;
+pub mod lookups;
+pub mod members;
+pub mod passwords;
+pub mod settings;

@@ -2,10 +2,10 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { BookUp, Pencil, Plus, Trash2, Undo2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import BookController from '@/actions/App/Http/Controllers/BookController';
-import BookCopyController from '@/actions/App/Http/Controllers/BookCopyController';
-import LoanController from '@/actions/App/Http/Controllers/LoanController';
-import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { books as BookController } from '@/routes';
+import { copies as BookCopyController } from '@/routes';
+import { loans as LoanController } from '@/routes';
+import { members as MemberController } from '@/routes';
 import ConfirmAction from '@/components/ConfirmAction.vue';
 import CopyStatusBadge from '@/components/CopyStatusBadge.vue';
 import DueBadge from '@/components/DueBadge.vue';

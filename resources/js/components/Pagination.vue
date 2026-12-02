@@ -6,6 +6,11 @@ import type { Paginated } from '@/types';
 defineProps<{
     paginator: Paginated<unknown>;
 }>();
+
+// The server sends English "Previous"/"Next" labels; show them in Mongolian.
+function label(text: string): string {
+    return text.replace('Previous', 'Өмнөх').replace('Next', 'Дараах');
+}
 </script>
 
 <template>
@@ -25,7 +30,7 @@ defineProps<{
                 <span
                     v-if="!link.url"
                     class="rounded-md px-3 py-1.5 text-muted-foreground/60"
-                    v-html="link.label"
+                    v-html="label(link.label)"
                 />
                 <Link
                     v-else
@@ -42,7 +47,7 @@ defineProps<{
                     "
                     :aria-current="link.active ? 'page' : undefined"
                 >
-                    <span v-html="link.label" />
+                    <span v-html="label(link.label)" />
                 </Link>
             </template>
         </nav>

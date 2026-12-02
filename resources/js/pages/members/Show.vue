@@ -12,9 +12,9 @@ import {
     Undo2,
 } from '@lucide/vue';
 import { computed } from 'vue';
-import BookController from '@/actions/App/Http/Controllers/BookController';
-import LoanController from '@/actions/App/Http/Controllers/LoanController';
-import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { books as BookController } from '@/routes';
+import { loans as LoanController } from '@/routes';
+import { members as MemberController } from '@/routes';
 import ConfirmAction from '@/components/ConfirmAction.vue';
 import DueBadge from '@/components/DueBadge.vue';
 import PageHeader from '@/components/PageHeader.vue';

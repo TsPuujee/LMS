@@ -1,47 +1,26 @@
-/.phpunit.cache
-/bootstrap/ssr
+# Rust
+/target
+
+# Node and Vite
 /node_modules
+/.vite
 /public/build
-/public/fonts-manifest.dev.json
 /public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/resources/js/actions
-/resources/js/routes
-/resources/js/wayfinder
-/vendor
-.DS_Store
+/bootstrap/ssr
+
+# Local environment
 .env
 .env.backup
 .env.production
-.phpactor.json
-.phpunit.result.cache
-Homestead.json
-Homestead.yaml
-npm-debug.log
-yarn-error.log
-/auth.json
-/.fleet
-/.idea
-/.nova
-/.vscode
-/.zed
-/.agents
-/.amp
-/.claude
-/.codex
-/.cursor
-/.factory
-/.grok
-/.junie
-/.kiro
-/.pi
-/.mcp.json
-/AGENTS.md
-/CLAUDE.md
-/boost.json
-/opencode.json
-/opencode.jsonc
+/.cargo/config.local.toml
 
+# Editors and OS
+.DS_Store
+/.idea
+/.vscode
+/.fleet
+/.zed
+npm-debug.log
+
+# Backups
 /backups
